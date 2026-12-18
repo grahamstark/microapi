@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: microapi
-  version: 0.1.0
+  version: 0.2.0
   summary: A language-neutral API for running microsimulation and other economic models.
   description: |
     **Draft.** Version 0.x: anything may change until a second engine implements it.

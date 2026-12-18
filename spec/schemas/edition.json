@@ -32,7 +32,8 @@
       "properties": {
         "min": { "type": "integer", "minimum": 1 },
         "max": { "type": "integer", "minimum": 1 },
-        "base_required": { "type": "boolean", "description": "Whether each scenario must name a base set." }
+        "base_required": { "type": "boolean", "description": "Whether each scenario must name a base set." },
+        "base_subsystem": { "$ref": "description.json#/$defs/path", "description": "The subsystem whose sets serve as bases: a scenario's base names one of its sets. Required if scenarios can have bases. Usually a node covering the whole system, e.g. TaxBenefitSystem." }
       },
       "additionalProperties": false
     },

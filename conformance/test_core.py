@@ -158,16 +158,29 @@ def test_output_catalogue(client, check, ed):
 
 @pytest.mark.runs
 def test_run_one_scenario(client, check, ed, edition_doc, defaults_case, pytestconfig):
+    """A run of the edition's minimum number of scenarios, each the defaults page on the first base."""
     path, role, values = defaults_case
+    limits = edition_doc["scenarios"]
     stored = client.post(f"{ed}/subsystems/{path}/sets", {"values": values}).json()
-    scenario = {"label": "defaults"}
-    request = {"scenarios": [scenario]}
-    if role == "system":
-        scenario["system"] = {path: stored["id"]}
-    else:
+    base = None
+    if limits.get("base_required"):
+        base_path = limits.get("base_subsystem")
+        assert base_path, "an edition that requires a base must name its base_subsystem"
+        named = client.get(f"{ed}/subsystems/{base_path}/sets").json()["items"]
+        assert named, "an edition that requires a base must offer at least one named base set"
+        base = named[0].get("name", named[0]["id"])
+    request = {"scenarios": []}
+    for i in range(max(1, limits["min"])):
+        scenario = {"label": f"scenario {i + 1}"}
+        if base:
+            scenario["base"] = base
+        if role == "system" and path == limits.get("base_subsystem"):
+            scenario["base"] = stored["id"]          # the defaults page is itself a base
+        elif role == "system":
+            scenario["system"] = {path: stored["id"]}
+        request["scenarios"].append(scenario)
+    if role == "settings":
         request["settings"] = {path: stored["id"]}
-    if edition_doc["scenarios"].get("base_required"):
-        pytest.skip("edition needs a base set; covered by test_named_sets once a base is known")
 
     r = client.post(f"{ed}/runs", request)
     assert r.status_code in (200, 202), r.text

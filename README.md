@@ -3,7 +3,7 @@
 A language-neutral HTTP API for running microsimulation models, and other economic models, over
 the web.
 
-**Status: draft 0.1.0.** Anything may change until a second engine implements the spec.
+**Status: draft 0.2.0.** Anything may change until a second engine implements the spec.
 
 With microapi, a client can:
 

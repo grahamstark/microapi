@@ -26,6 +26,9 @@ of Python using only the standard library. Read it alongside this guide.
 5. **Report status.** At least `pending`, `running`, `succeeded` and `failed`, with a short,
    safe `error` on failure.
 6. **Serve outputs** from a catalogue, in at least one format each.
+7. **If runs need a base**, make a subsystem covering the whole system (it may be large) and
+   name it in the edition's `scenarios.base_subsystem`. Offer its sets as named sets, such as
+   current law. Clients normally refer to bases by name and never fetch their values.
 
 Then run the conformance tests:
 

@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlparse
 
 from canonical_id import content_id
 
-SPEC_VERSION = "0.1.0"
+SPEC_VERSION = "0.2.0"
 MODEL, EDITION = "toy", "flat-tax-1"
 VERSIONS = {"code": "toy 1.0", "data": "ten-households"}
 
@@ -312,7 +312,7 @@ def route(method, path, q, body):
     if method == "GET" and rest == "":
         return 200, {"model": MODEL, "edition": EDITION, "spec_version": SPEC_VERSION, "versions": VERSIONS,
                      "text": {"label": "Toy flat tax"}, "subsystems": [summary(p) for p in TOP],
-                     "scenarios": {"min": 1, "max": 5, "base_required": False},
+                     "scenarios": {"min": 1, "max": 5, "base_required": False, "base_subsystem": "tax"},
                      "capabilities": ["progress", "changes", "named_sets"]}
     if method == "GET" and rest == "/subsystems":
         return 200, {"items": [summary(p) for p in TOP]}

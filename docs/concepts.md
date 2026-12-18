@@ -13,7 +13,8 @@ An edition is a packaging of a model for some purpose, e.g. `simple-2026a` or
 
 * which **subsystems** it uses;
 * which **outputs** it can produce;
-* how many **scenarios** a run may have, and whether each needs a base set;
+* how many **scenarios** a run may have, whether each needs a base set, and which subsystem's
+  sets serve as bases (`base_subsystem`);
 * the model's current **code and data versions**. Every run records the versions it actually
   used;
 * which optional **capabilities** the server offers (`progress`, `cancel`, `bundle`,
@@ -73,8 +74,10 @@ be cheap. When a client needs to show what differs between two sets, the server 
 A scenario is one version of the policy being modelled. It's made of:
 
 * a **label**;
-* an optional **base**: a named or stored set for the whole system, e.g. ScotBen's complete
-  `TaxBenefitSystem`;
+* an optional **base**: a set of the edition's **base subsystem**, giving the whole system.
+  For ScotBen that's the `TaxBenefitSystem` subsystem, and its named sets, such as
+  `scotland-2026-27`, are the bases. The edition names its base subsystem in
+  `scenarios.base_subsystem`;
 * any number of **pages** (`system` sets), each replacing the matching part of the base.
 
 Two pages in one scenario that overlap are refused, e.g. `lmt` and `lmt.premia`, or a

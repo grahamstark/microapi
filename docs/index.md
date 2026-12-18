@@ -11,7 +11,7 @@ models, over the web. A client can use it to:
 This lets different front ends, and "mashups" of several models, work with any engine that
 implements it.
 
-**Status: draft, version 0.1.0.** Anything may change until a second engine implements the spec.
+**Status: draft, version 0.2.0.** Anything may change until a second engine implements the spec.
 
 ## Five-minute tour
 

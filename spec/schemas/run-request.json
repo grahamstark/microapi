@@ -33,7 +33,7 @@
       "type": "object",
       "properties": {
         "label": { "type": "string", "description": "Shown in outputs. Part of the run's content id." },
-        "base": { "type": "string", "description": "Id or name of a complete base set for the whole system. Optional where the edition doesn't need one." },
+        "base": { "type": "string", "description": "Id or name of a set of the edition's base_subsystem, giving the whole system. Optional where the edition doesn't need one." },
         "system": {
           "type": "object",
           "description": "system-role subsystem path -> set id or name. Each replaces the matching part of the base. Overlapping paths are refused (422).",

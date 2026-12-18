@@ -2,6 +2,14 @@
 
 This file records changes to the spec. Implementations keep their own changelogs.
 
+## 0.2.0 (draft), 18 December 2026
+
+* **Added** `scenarios.base_subsystem` to the edition. It names the subsystem whose sets
+  serve as scenario bases. 0.1.0 said a base was "a complete set for the whole system", but
+  didn't say which subsystem such sets belong to.
+* **Conformance tests:** the run test now uses the edition's base subsystem when a base is
+  required, and submits as many scenarios as the edition's minimum.
+
 ## 0.1.0 (draft), 18 December 2026
 
 The first draft. It's based on MicrosimAPI v1, the Julia API for ScotBen, and on the design
