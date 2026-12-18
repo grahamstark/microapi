@@ -1,0 +1,21 @@
+{
+  "items": [
+    { "item": "costs_table", "formats": ["html", "json"], "kind": "table", "scenarios": "pair", "group": "Costs",
+      "text": { "label": "Headline costs", "description": "Short table with headline costs of your reform." } },
+    { "item": "dec_gl", "formats": ["html", "json", "csv"], "kind": "table", "scenarios": "pair", "group": "Gainers and losers",
+      "text": { "label": "Gainers and losers by decile", "description": "Gain/lose table by income decile (counts of individuals)." } },
+    { "item": "deciles", "formats": ["svg"], "kind": "chart", "scenarios": "pair", "group": "Gainers and losers",
+      "text": { "label": "Average gains and losses by decile", "description": "Average gains and losses by equivalised income decile." },
+      "variants": [ { "item": "deciles_thumb", "variant": "thumbnail" } ] },
+    { "item": "deciles_thumb", "formats": ["svg"], "kind": "chart", "scenarios": "pair", "group": "Gainers and losers",
+      "text": { "label": "Average gains and losses by decile (thumbnail)" } },
+    { "item": "poverty_summary", "formats": ["html", "json"], "kind": "table", "scenarios": "pair", "group": "Poverty",
+      "text": { "label": "Poverty", "description": "Short table with headline poverty measures." } },
+    { "item": "metrs_hist", "formats": ["svg"], "kind": "chart", "scenarios": "pair", "group": "Marginal rates", "needs": ["metrs"],
+      "text": { "label": "Marginal effective tax rates", "description": "Density plot of pre- and post-reform marginal effective tax rates." } },
+    { "item": "headlines", "formats": ["json"], "kind": "headline", "scenarios": "pair",
+      "text": { "label": "Headlines", "description": "Headlines summarised in JSON, with arrows, numbers and text." } },
+    { "item": "phunpack", "formats": ["zip"], "kind": "bundle", "scenarios": "all",
+      "text": { "label": "Everything", "description": "Zip file of everything." } }
+  ]
+}

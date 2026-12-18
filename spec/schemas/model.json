@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "model.json",
+  "title": "Model",
+  "type": "object",
+  "required": ["model", "editions"],
+  "properties": {
+    "model": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$", "examples": ["scotben"] },
+    "kind": { "type": "string", "description": "Free text; suggested: microsimulation, macro, cge, climate, transport.", "examples": ["microsimulation"] },
+    "text": { "$ref": "text.json" },
+    "url": { "type": "string", "format": "uri", "description": "Home page or documentation of the model itself." },
+    "editions": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["edition"],
+        "properties": { "edition": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]*$" }, "text": { "$ref": "text.json" } },
+        "additionalProperties": false
+      }
+    }
+  },
+  "patternProperties": { "^x-": {} },
+  "additionalProperties": false
+}

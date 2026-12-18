@@ -1,0 +1,47 @@
+models:
+  get:
+    tags: [Models]
+    operationId: listModels
+    summary: Models on this server
+    responses:
+      "200":
+        description: The models, with their editions.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items: { type: array, items: { $ref: "../schemas/model.json" } }
+                next_cursor: { type: [string, "null"] }
+      "429": { $ref: "../components.yaml#/responses/TooMany" }
+model:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+  get:
+    tags: [Models]
+    operationId: getModel
+    summary: One model, with its editions
+    responses:
+      "200":
+        description: The model.
+        content:
+          application/json: { schema: { $ref: "../schemas/model.json" } }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+edition:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+  get:
+    tags: [Models]
+    operationId: getEdition
+    summary: An edition, its subsystems, scenario limits, versions and capabilities
+    responses:
+      "200":
+        description: The edition.
+        content:
+          application/json:
+            schema: { $ref: "../schemas/edition.json" }
+            examples:
+              scotben: { externalValue: "../examples/edition-scotben.json" }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }

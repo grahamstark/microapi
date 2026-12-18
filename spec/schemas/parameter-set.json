@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "parameter-set.json",
+  "title": "ParameterSet",
+  "description": "A complete set of values for one subsystem. Immutable: once stored it never changes, and its id is derived from its content (docs/conventions.md).",
+  "type": "object",
+  "required": ["id", "subsystem", "values"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "name": { "type": "string", "description": "Present for named sets the server offers, e.g. scotland-2026-27. Not part of the content id.", "pattern": "^[a-z0-9][a-z0-9_.-]*$" },
+    "subsystem": { "$ref": "description.json#/$defs/path" },
+    "text": { "$ref": "text.json", "description": "Not part of the content id." },
+    "dates": { "$ref": "dated.json", "description": "Not part of the content id." },
+    "values": { "type": "object", "description": "The values, keyed as in the subsystem's description. Child subsystems nest under their key; groups don't." },
+    "filled": { "type": "array", "items": { "type": "string" }, "description": "On storing: keys the client left out that the server filled from defaults." }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "submission": {
+      "type": "object",
+      "description": "What a client posts to store or validate a set.",
+      "required": ["values"],
+      "properties": {
+        "values": { "type": "object" },
+        "text": { "$ref": "text.json" },
+        "dates": { "$ref": "dated.json" }
+      },
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "required": ["id", "subsystem"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "name": { "type": "string" },
+        "subsystem": { "type": "string" },
+        "text": { "$ref": "text.json" },
+        "dates": { "$ref": "dated.json" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

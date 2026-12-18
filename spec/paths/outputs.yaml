@@ -1,0 +1,21 @@
+catalogue:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+  get:
+    tags: [Outputs]
+    operationId: listOutputs
+    summary: The edition's output catalogue
+    responses:
+      "200":
+        description: Every output this edition can produce.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items: { type: array, items: { $ref: "../schemas/output-item.json" } }
+            examples:
+              scotben: { externalValue: "../examples/outputs-scotben.json" }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }

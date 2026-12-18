@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "changes.json",
+  "title": "Changes",
+  "description": "What differs between two sets of the same subsystem, computed by the server so clients never need to. Arrays, sets, maps and tables are compared whole.",
+  "type": "object",
+  "required": ["set", "against", "changes"],
+  "properties": {
+    "set": { "type": "string", "format": "uuid" },
+    "against": { "type": "string", "format": "uuid" },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "from", "to"],
+        "properties": {
+          "key": { "type": "string", "description": "Dotted path within the subsystem." },
+          "from": {},
+          "to": {},
+          "text": { "$ref": "text.json", "description": "The field's label etc., copied from the description for convenience." }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

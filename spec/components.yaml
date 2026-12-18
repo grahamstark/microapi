@@ -1,0 +1,66 @@
+# Shared parameters and responses, referred to from paths/*.yaml.
+parameters:
+  Model:
+    name: model
+    in: path
+    required: true
+    schema: { type: string, pattern: "^[a-z0-9][a-z0-9_-]*$" }
+    example: scotben
+  Edition:
+    name: edition
+    in: path
+    required: true
+    schema: { type: string, pattern: "^[a-z0-9][a-z0-9_.-]*$" }
+    example: simple-2026a
+  Path:
+    name: path
+    in: path
+    required: true
+    description: Dotted path of a subsystem, e.g. `it`, `lmt.premia`, `SimpleParams`.
+    schema: { $ref: "schemas/description.json#/$defs/path" }
+    example: lmt.premia
+  Set:
+    name: set
+    in: path
+    required: true
+    description: A set's id, or the name of a set the server offers.
+    schema: { type: string }
+    example: scotland-2026-27
+  Run:
+    name: run
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  Limit:
+    name: limit
+    in: query
+    schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+  Cursor:
+    name: cursor
+    in: query
+    description: The `next_cursor` from the previous page.
+    schema: { type: string }
+
+responses:
+  BadRequest:
+    description: The request is malformed (not JSON, wrong shape).
+    content:
+      application/problem+json: { schema: { $ref: "schemas/problem.json" } }
+  NotFound:
+    description: No such model, edition, subsystem, set, run or output.
+    content:
+      application/problem+json: { schema: { $ref: "schemas/problem.json" } }
+  Conflict:
+    description: The request conflicts with the resource's state, e.g. cancelling a finished run.
+    content:
+      application/problem+json: { schema: { $ref: "schemas/problem.json" } }
+  Invalid:
+    description: The request is well-formed but its values break the description's limits or rules. `errors` lists every problem.
+    content:
+      application/problem+json: { schema: { $ref: "schemas/problem.json" } }
+  TooMany:
+    description: Rate or queue limit reached. Try again after `Retry-After` seconds.
+    headers:
+      Retry-After: { schema: { type: integer, minimum: 1 } }
+    content:
+      application/problem+json: { schema: { $ref: "schemas/problem.json" } }

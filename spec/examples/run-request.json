@@ -1,0 +1,10 @@
+{
+  "scenarios": [
+    { "label": "Current law", "base": "scotland-2026-27" },
+    { "label": "Top rate up to 50%", "base": "scotland-2026-27",
+      "system": { "it": "b0a8c4f2-3c1e-5b6d-9e7f-1a2b3c4d5e6f" } }
+  ],
+  "settings": { "RunSettings": "default" },
+  "compare": "first",
+  "outputs": ["costs_table", "dec_gl", "deciles", "deciles_thumb"]
+}

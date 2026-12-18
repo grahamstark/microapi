@@ -1,0 +1,171 @@
+tree:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+  get:
+    tags: [Subsystems]
+    operationId: listSubsystems
+    summary: The top of the subsystem tree
+    responses:
+      "200":
+        description: Top-level subsystems.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items: { type: array, items: { $ref: "../schemas/subsystem-node.json#/$defs/summary" } }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+node:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+    - $ref: "../components.yaml#/parameters/Path"
+  get:
+    tags: [Subsystems]
+    operationId: getSubsystem
+    summary: One node of the subsystem tree, with its children
+    responses:
+      "200":
+        description: The node.
+        content:
+          application/json: { schema: { $ref: "../schemas/subsystem-node.json" } }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+description:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+    - $ref: "../components.yaml#/parameters/Path"
+    - name: depth
+      in: query
+      description: How many levels of child subsystems to describe in full. 0 lists children without their items. Omitted means all.
+      schema: { type: integer, minimum: 0 }
+  get:
+    tags: [Subsystems]
+    operationId: describeSubsystem
+    summary: The description of a subsystem, from this node down
+    description: |
+      Labels, help, types, editing limits, rules and optional defaults: enough for a client
+      to build a form and check it. May be served from a static file.
+    responses:
+      "200":
+        description: The description.
+        content:
+          application/json:
+            schema: { $ref: "../schemas/description.json" }
+            examples:
+              income_tax: { externalValue: "../examples/description-it.json" }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+sets:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+    - $ref: "../components.yaml#/parameters/Path"
+  get:
+    tags: [Subsystems]
+    operationId: listNamedSets
+    summary: Named sets the server offers for this subsystem
+    description: E.g. "scotland-2026-27", "rUK 2026-27", a party's manifesto. May be empty. Capability `named_sets`.
+    parameters:
+      - $ref: "../components.yaml#/parameters/Limit"
+      - $ref: "../components.yaml#/parameters/Cursor"
+    responses:
+      "200":
+        description: Summaries of the named sets, without values.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items: { type: array, items: { $ref: "../schemas/parameter-set.json#/$defs/summary" } }
+                next_cursor: { type: [string, "null"] }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+  post:
+    tags: [Subsystems]
+    operationId: storeSet
+    summary: Store a complete set of values for this subsystem
+    description: |
+      Validates the values against the description and stores them. Keys left out are filled
+      from defaults where the description has them, and listed in `filled`; otherwise they are
+      errors. Storing content that is already stored returns the existing set with 200.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/parameter-set.json#/$defs/submission" }
+          examples:
+            income_tax: { externalValue: "../examples/set-it-submission.json" }
+    responses:
+      "200":
+        description: Identical content was already stored.
+        content:
+          application/json: { schema: { $ref: "../schemas/parameter-set.json" } }
+      "201":
+        description: Stored.
+        headers:
+          Location: { schema: { type: string } }
+        content:
+          application/json: { schema: { $ref: "../schemas/parameter-set.json" } }
+      "400": { $ref: "../components.yaml#/responses/BadRequest" }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+      "422": { $ref: "../components.yaml#/responses/Invalid" }
+      "429": { $ref: "../components.yaml#/responses/TooMany" }
+set:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+    - $ref: "../components.yaml#/parameters/Path"
+    - $ref: "../components.yaml#/parameters/Set"
+  get:
+    tags: [Subsystems]
+    operationId: getSet
+    summary: One set's values, by id or name
+    responses:
+      "200":
+        description: The set, complete.
+        content:
+          application/json: { schema: { $ref: "../schemas/parameter-set.json" } }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+changes:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+    - $ref: "../components.yaml#/parameters/Path"
+    - $ref: "../components.yaml#/parameters/Set"
+    - name: against
+      in: query
+      required: true
+      description: Id or name of the set to compare with, e.g. the base's version of this subsystem.
+      schema: { type: string }
+  get:
+    tags: [Subsystems]
+    operationId: getChanges
+    summary: What differs between two sets of this subsystem
+    description: Capability `changes`. Computed by the server, so clients never build diffs.
+    responses:
+      "200":
+        description: The differences.
+        content:
+          application/json: { schema: { $ref: "../schemas/changes.json" } }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+validate:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+    - $ref: "../components.yaml#/parameters/Path"
+  post:
+    tags: [Subsystems]
+    operationId: validateSet
+    summary: Check a set without storing it
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/parameter-set.json#/$defs/submission" }
+    responses:
+      "204": { description: Valid. }
+      "400": { $ref: "../components.yaml#/responses/BadRequest" }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+      "422": { $ref: "../components.yaml#/responses/Invalid" }

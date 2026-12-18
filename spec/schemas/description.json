@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "description.json",
+  "title": "SubsystemDescription",
+  "description": "Everything a client needs to build a form for one subsystem, and to check what it sends. Describes the shape of the subsystem's values; never holds the values themselves (except optional defaults).",
+  "type": "object",
+  "required": ["subsystem", "role", "items"],
+  "properties": {
+    "subsystem": { "$ref": "#/$defs/path" },
+    "role": { "enum": ["system", "settings"], "description": "system: one set per scenario (tax rates, benefit levels). settings: one set per run, applied to every scenario (sample size, weighting, uprating)." },
+    "origin": { "enum": ["model", "curated"], "default": "model", "description": "model: the model's own structure, e.g. a Julia struct. curated: a hand-made page whose fields the server maps onto other subsystems (see maps_to)." },
+    "text": { "$ref": "text.json" },
+    "dates": { "$ref": "dated.json" },
+    "enums": {
+      "type": "object",
+      "description": "Enum types used in this description, declared once and referred to by name.",
+      "additionalProperties": { "$ref": "#/$defs/enumType" }
+    },
+    "items": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+  },
+  "patternProperties": { "^x-": {} },
+  "additionalProperties": false,
+
+  "$defs": {
+    "path": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$",
+      "description": "Dotted path down the subsystem tree, e.g. it, lmt.premia, SimpleParams.",
+      "examples": ["lmt.premia"]
+    },
+    "key": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+
+    "enumType": {
+      "type": "object",
+      "required": ["values"],
+      "properties": {
+        "text": { "$ref": "text.json" },
+        "values": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["value"],
+            "properties": { "value": { "type": "string" }, "text": { "$ref": "text.json" } },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "item": {
+      "description": "One entry in a subsystem or group. kind decides which: a parameter, a presentational group (does not nest values), or a child subsystem (its values nest under its key).",
+      "oneOf": [
+        { "$ref": "#/$defs/parameter" },
+        { "$ref": "#/$defs/group" },
+        { "$ref": "#/$defs/childSubsystem" }
+      ]
+    },
+
+    "group": {
+      "type": "object",
+      "required": ["kind", "group", "items"],
+      "properties": {
+        "kind": { "const": "group" },
+        "group": { "$ref": "#/$defs/key", "description": "Name of the group. Only for display: values are not nested under it." },
+        "text": { "$ref": "text.json" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+      },
+      "patternProperties": { "^x-": {} },
+      "additionalProperties": false
+    },
+
+    "childSubsystem": {
+      "type": "object",
+      "required": ["kind", "key"],
+      "properties": {
+        "kind": { "const": "subsystem" },
+        "key": { "$ref": "#/$defs/key" },
+        "text": { "$ref": "text.json" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/item" }, "description": "Present when the description was requested to this depth; otherwise fetch the child's own description." },
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+      },
+      "patternProperties": { "^x-": {} },
+      "additionalProperties": false
+    },
+
+    "scalarType": { "enum": ["number", "integer", "boolean", "string", "date", "enum"] },
+
+    "parameter": {
+      "type": "object",
+      "required": ["kind", "key", "type"],
+      "properties": {
+        "kind": { "const": "parameter" },
+        "key": { "$ref": "#/$defs/key" },
+        "type": { "enum": ["number", "integer", "boolean", "string", "date", "enum", "set", "array", "map", "table"] },
+        "of": { "$ref": "#/$defs/scalarType", "description": "Element type, for array and map." },
+        "enum": { "type": "string", "description": "Name of the enum type, for type enum and set, and for array or map of enum." },
+        "keys": {
+          "description": "For map: what the keys are.",
+          "oneOf": [
+            { "type": "object", "required": ["enum"], "properties": { "enum": { "type": "string" } }, "additionalProperties": false },
+            { "type": "object", "required": ["codes"], "properties": { "codes": { "type": "array", "items": { "type": "string" } }, "text": { "type": "object", "additionalProperties": { "$ref": "text.json" } } }, "additionalProperties": false }
+          ]
+        },
+        "columns": {
+          "type": "array", "minItems": 1,
+          "description": "For table: the columns. Each is a parameter description of a scalar type.",
+          "items": { "$ref": "#/$defs/parameter" }
+        },
+        "length": {
+          "description": "For array, set and table: a fixed length, or limits.",
+          "oneOf": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "object", "properties": { "min": { "type": "integer", "minimum": 0 }, "max": { "type": "integer", "minimum": 0 } }, "additionalProperties": false }
+          ]
+        },
+        "text": { "$ref": "text.json" },
+        "edit": { "$ref": "#/$defs/edit" },
+        "default": { "description": "Optional default value, of the parameter's type." },
+        "maps_to": {
+          "type": "array", "items": { "type": "string" },
+          "description": "For curated pages: the model paths this field sets, e.g. it.non_savings_rates. For transparency; the server does the mapping."
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "enum": ["array", "map"] } } }, "then": { "required": ["of"] } },
+        { "if": { "properties": { "type": { "enum": ["enum", "set"] } } }, "then": { "required": ["enum"] } },
+        { "if": { "properties": { "type": { "const": "map" } } }, "then": { "required": ["keys"] } },
+        { "if": { "properties": { "type": { "const": "table" } } }, "then": { "required": ["columns"] } }
+      ],
+      "patternProperties": { "^x-": {} },
+      "additionalProperties": false
+    },
+
+    "edit": {
+      "type": "object",
+      "description": "How a field is edited and shown. All optional. For array, map and table elements these apply to each element.",
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "precision": { "type": "integer", "minimum": 0, "description": "Decimal places to show." },
+        "unit": { "type": "string", "description": "Display unit, e.g. %, £, years, hours.", "examples": ["£"] },
+        "period": { "enum": ["day", "week", "month", "year"], "description": "For amounts: the period the value is stored and exchanged in. Never converted by the API." },
+        "as_percent": { "type": "boolean", "default": false, "description": "Stored as a fraction (0.2) but shown and edited as a percentage (20)." },
+        "display": { "enum": ["normal", "readonly", "hidden"], "default": "normal" },
+        "enabled": { "type": "boolean", "default": true, "description": "False: the field exists but can't be changed at present." },
+        "change": {
+          "type": "array", "items": { "enum": ["value", "level", "percent"] }, "uniqueItems": true, "default": ["value"],
+          "description": "How a user may change it: set a new value, add an amount (level), or change by a percentage. Level and percent changes are converted to values by the client before sending."
+        },
+        "sums_to": { "type": "number", "description": "For array, map and table columns: the elements must add up to this, e.g. 100." },
+        "widget": { "type": "string", "description": "Optional hint, e.g. slider, radio, select. Clients may ignore it." }
+      },
+      "patternProperties": { "^x-": {} },
+      "additionalProperties": false
+    },
+
+    "rule": {
+      "type": "object",
+      "description": "A check across fields, from a small fixed vocabulary so that any client can apply it in a form. The server always applies every rule itself. keys are dotted paths relative to the subsystem.",
+      "required": ["kind", "keys"],
+      "properties": {
+        "kind": { "enum": ["length", "increasing", "decreasing", "sums_to", "less_or_equal", "enabled_when"] },
+        "keys": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "relation": { "enum": ["equal", "one_fewer", "one_more"], "description": "length: how the length of keys[0] relates to that of keys[1]." },
+        "strict": { "type": "boolean", "default": true, "description": "increasing, decreasing: whether equal neighbours are refused." },
+        "value": { "description": "sums_to: the total. enabled_when: the value of `when` that enables keys." },
+        "when": { "type": "string", "description": "enabled_when: the field whose value enables keys; otherwise they are ignored." },
+        "message": { "$ref": "text.json#/$defs/localised" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "length" } } }, "then": { "required": ["relation"], "properties": { "keys": { "minItems": 2, "maxItems": 2 } } } },
+        { "if": { "properties": { "kind": { "const": "less_or_equal" } } }, "then": { "properties": { "keys": { "minItems": 2, "maxItems": 2 } } } },
+        { "if": { "properties": { "kind": { "const": "sums_to" } } }, "then": { "required": ["value"] } },
+        { "if": { "properties": { "kind": { "const": "enabled_when" } } }, "then": { "required": ["when", "value"] } }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

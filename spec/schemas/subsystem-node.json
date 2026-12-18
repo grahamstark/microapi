@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "subsystem-node.json",
+  "title": "SubsystemNode",
+  "description": "One node of the subsystem tree: what it is, and its children. Any node may be used as a page.",
+  "type": "object",
+  "required": ["subsystem", "role", "children"],
+  "properties": {
+    "subsystem": { "$ref": "description.json#/$defs/path" },
+    "role": { "enum": ["system", "settings"] },
+    "origin": { "enum": ["model", "curated"], "default": "model" },
+    "text": { "$ref": "text.json" },
+    "children": { "type": "array", "items": { "$ref": "#/$defs/summary" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "required": ["subsystem", "role"],
+      "properties": {
+        "subsystem": { "$ref": "description.json#/$defs/path" },
+        "role": { "enum": ["system", "settings"] },
+        "origin": { "enum": ["model", "curated"], "default": "model" },
+        "text": { "$ref": "text.json" },
+        "has_children": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

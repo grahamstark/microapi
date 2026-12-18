@@ -1,0 +1,13 @@
+{
+  "text": { "label": "Top rate up to 50%" },
+  "values": {
+    "abolished": false,
+    "non_savings_rates": [19.0, 20.0, 21.0, 42.0, 45.0, 50.0],
+    "non_savings_thresholds": [3967.0, 16956.0, 31092.0, 62430.0, 125140.0],
+    "non_savings_basic_rate": 2,
+    "personal_allowance": 12570.0,
+    "personal_allowance_income_limit": 100000.0,
+    "personal_allowance_withdrawal_rate": 50.0,
+    "non_savings_income": ["wages", "self_employment_income", "private_pensions"]
+  }
+}

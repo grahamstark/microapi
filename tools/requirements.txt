@@ -1,0 +1,4 @@
+jsonschema>=4.22
+referencing>=0.35
+pytest>=8
+requests>=2.31

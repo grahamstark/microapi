@@ -1,0 +1,145 @@
+runs:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+  post:
+    tags: [Runs]
+    operationId: submitRun
+    summary: Submit a run
+    description: |
+      Names are resolved to set ids and defaults filled in; the run's id is then derived from
+      that resolved request plus the model versions. If that run already exists, it is
+      returned with 200 and nothing is recomputed.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/run-request.json" }
+          examples:
+            reform: { externalValue: "../examples/run-request.json" }
+    responses:
+      "200":
+        description: An identical run already exists.
+        content:
+          application/json: { schema: { $ref: "../schemas/run.json" } }
+      "202":
+        description: Queued.
+        headers:
+          Location: { schema: { type: string } }
+        content:
+          application/json: { schema: { $ref: "../schemas/run.json" } }
+      "400": { $ref: "../components.yaml#/responses/BadRequest" }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+      "422": { $ref: "../components.yaml#/responses/Invalid" }
+      "429": { $ref: "../components.yaml#/responses/TooMany" }
+run:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+    - $ref: "../components.yaml#/parameters/Run"
+  get:
+    tags: [Runs]
+    operationId: getRun
+    summary: A run's status and progress
+    description: Clients poll this. While pending or running, the response carries a `Retry-After` hint.
+    responses:
+      "200":
+        description: The run.
+        headers:
+          Retry-After: { schema: { type: integer, minimum: 1 } }
+        content:
+          application/json:
+            schema: { $ref: "../schemas/run.json" }
+            examples:
+              running: { externalValue: "../examples/run.json" }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+cancel:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+    - $ref: "../components.yaml#/parameters/Run"
+  post:
+    tags: [Runs]
+    operationId: cancelRun
+    summary: Cancel a pending or running run
+    description: Capability `cancel`.
+    responses:
+      "200":
+        description: Cancelled (or cancelling).
+        content:
+          application/json: { schema: { $ref: "../schemas/run.json" } }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+      "409": { $ref: "../components.yaml#/responses/Conflict" }
+outputs:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+    - $ref: "../components.yaml#/parameters/Run"
+  get:
+    tags: [Runs]
+    operationId: listRunOutputs
+    summary: The outputs this run has produced
+    responses:
+      "200":
+        description: Catalogue entries for the outputs available from this run.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items: { type: array, items: { $ref: "../schemas/output-item.json" } }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+      "409": { $ref: "../components.yaml#/responses/Conflict" }
+output:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+    - $ref: "../components.yaml#/parameters/Run"
+    - name: item
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[A-Za-z0-9_.-]+$" }
+    - name: format
+      in: query
+      description: One of the item's formats. Omitted means its first.
+      schema: { type: string }
+    - name: pair
+      in: query
+      description: For `pair` outputs, which compared pair, as `from,to` scenario indexes. Omitted means the first pair.
+      schema: { type: string, pattern: "^[0-9]+,[0-9]+$" }
+    - name: scenario
+      in: query
+      description: For `one` outputs, which scenario, counting from 0. Omitted means 0.
+      schema: { type: integer, minimum: 0 }
+  get:
+    tags: [Runs]
+    operationId: getOutput
+    summary: One output, in one format
+    responses:
+      "200":
+        description: The output. Content type follows the format.
+        content:
+          application/json: { schema: {} }
+          text/csv: { schema: { type: string } }
+          text/html: { schema: { type: string } }
+          image/svg+xml: { schema: { type: string } }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+      "409": { $ref: "../components.yaml#/responses/Conflict" }
+bundle:
+  parameters:
+    - $ref: "../components.yaml#/parameters/Model"
+    - $ref: "../components.yaml#/parameters/Edition"
+    - $ref: "../components.yaml#/parameters/Run"
+  get:
+    tags: [Runs]
+    operationId: getBundle
+    summary: Everything the run produced, as a zip file
+    description: Capability `bundle`.
+    responses:
+      "200":
+        description: The bundle.
+        content:
+          application/zip: { schema: { type: string, contentMediaType: application/zip } }
+      "404": { $ref: "../components.yaml#/responses/NotFound" }
+      "409": { $ref: "../components.yaml#/responses/Conflict" }

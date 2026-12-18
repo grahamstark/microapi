@@ -1,0 +1,203 @@
+{
+  "namespace": "60c7cb4f-89cd-4b03-8c9f-05b83d946797",
+  "rule": "id = UUIDv5(namespace, kind + '\\n' + canonical), canonical = RFC 8785 (JCS) of content",
+  "vectors": [
+    {
+      "note": "simple income tax page",
+      "kind": "parameter-set",
+      "content": {
+        "model": "scotben",
+        "edition": "simple-2026a",
+        "subsystem": "it",
+        "values": {
+          "non_savings_rates": [
+            19.0,
+            20.0,
+            21.0,
+            42.0,
+            45.0,
+            48.0
+          ],
+          "non_savings_thresholds": [
+            3967.0,
+            16956.0,
+            31092.0,
+            62430.0,
+            125140.0
+          ],
+          "personal_allowance": 12570.0,
+          "abolished": false
+        }
+      },
+      "canonical": "{\"edition\":\"simple-2026a\",\"model\":\"scotben\",\"subsystem\":\"it\",\"values\":{\"abolished\":false,\"non_savings_rates\":[19,20,21,42,45,48],\"non_savings_thresholds\":[3967,16956,31092,62430,125140],\"personal_allowance\":12570}}",
+      "id": "62dc4fa3-16f1-54c2-92e6-55cceb2e5193"
+    },
+    {
+      "note": "key order and whitespace don't matter (same id as above)",
+      "kind": "parameter-set",
+      "content": {
+        "values": {
+          "abolished": false,
+          "personal_allowance": 12570,
+          "non_savings_thresholds": [
+            3967,
+            16956,
+            31092,
+            62430,
+            125140
+          ],
+          "non_savings_rates": [
+            19,
+            20,
+            21,
+            42,
+            45,
+            48
+          ]
+        },
+        "subsystem": "it",
+        "edition": "simple-2026a",
+        "model": "scotben"
+      },
+      "canonical": "{\"edition\":\"simple-2026a\",\"model\":\"scotben\",\"subsystem\":\"it\",\"values\":{\"abolished\":false,\"non_savings_rates\":[19,20,21,42,45,48],\"non_savings_thresholds\":[3967,16956,31092,62430,125140],\"personal_allowance\":12570}}",
+      "id": "62dc4fa3-16f1-54c2-92e6-55cceb2e5193"
+    },
+    {
+      "note": "numbers: fractions, small and large magnitudes",
+      "kind": "parameter-set",
+      "content": {
+        "model": "m",
+        "edition": "e",
+        "subsystem": "s",
+        "values": {
+          "a": 0.1,
+          "b": 1e-07,
+          "c": 1e+21,
+          "d": 1.2345678901234568e+20,
+          "e": -0.5,
+          "f": 0
+        }
+      },
+      "canonical": "{\"edition\":\"e\",\"model\":\"m\",\"subsystem\":\"s\",\"values\":{\"a\":0.1,\"b\":1e-7,\"c\":1e+21,\"d\":123456789012345680000,\"e\":-0.5,\"f\":0}}",
+      "id": "7ae82afd-bb72-535c-8c8c-9c7777103122"
+    },
+    {
+      "note": "strings: escapes and non-ASCII",
+      "kind": "parameter-set",
+      "content": {
+        "model": "m",
+        "edition": "e",
+        "subsystem": "s",
+        "values": {
+          "label": "Cùram \"special\"\nline",
+          "€": "euro key",
+          "tab\t": "x"
+        }
+      },
+      "canonical": "{\"edition\":\"e\",\"model\":\"m\",\"subsystem\":\"s\",\"values\":{\"label\":\"Cùram \\\"special\\\"\\nline\",\"tab\\t\":\"x\",\"€\":\"euro key\"}}",
+      "id": "6e2e62f7-e20b-5c55-af3e-a507eb7be8f4"
+    },
+    {
+      "note": "nested structs, enums, sets and maps",
+      "kind": "parameter-set",
+      "content": {
+        "model": "scotben",
+        "edition": "basic-income-2026a",
+        "subsystem": "lmt.premia",
+        "values": {
+          "carer_single": 45.6,
+          "family": {
+            "amount": 17.65,
+            "lone_parent": null
+          },
+          "included_incomes": [
+            "wages",
+            "self_employment_income"
+          ],
+          "band_d": {
+            "S12000049": 1706.05,
+            "S12000036": 1626.05
+          },
+          "treatment": "keep_mt_benefits"
+        }
+      },
+      "canonical": "{\"edition\":\"basic-income-2026a\",\"model\":\"scotben\",\"subsystem\":\"lmt.premia\",\"values\":{\"band_d\":{\"S12000036\":1626.05,\"S12000049\":1706.05},\"carer_single\":45.6,\"family\":{\"amount\":17.65,\"lone_parent\":null},\"included_incomes\":[\"wages\",\"self_employment_income\"],\"treatment\":\"keep_mt_benefits\"}}",
+      "id": "af279a87-ab73-5eca-a6f6-96e2450cd935"
+    },
+    {
+      "note": "two scenarios, compared with the first",
+      "kind": "run",
+      "content": {
+        "model": "scotben",
+        "edition": "simple-2026a",
+        "versions": {
+          "code": "ScottishTaxBenefitModel 0.12.3",
+          "data": "frs-2019-2022"
+        },
+        "scenarios": [
+          {
+            "label": "Current law",
+            "base": "4d1a1c09-8f0e-5c7e-9a43-6f1fbbd4a3a1",
+            "system": {}
+          },
+          {
+            "label": "My reform",
+            "base": "4d1a1c09-8f0e-5c7e-9a43-6f1fbbd4a3a1",
+            "system": {
+              "it": "0b6d4b3e-1f3a-5d8e-b6a7-2a8c6a3f9e10"
+            }
+          }
+        ],
+        "settings": {
+          "RunSettings": "9f3e2c1d-7a6b-5c4d-8e2f-1a0b9c8d7e6f"
+        },
+        "compare": "first",
+        "outputs": [
+          "dec_gl",
+          "lorenz_curve"
+        ]
+      },
+      "canonical": "{\"compare\":\"first\",\"edition\":\"simple-2026a\",\"model\":\"scotben\",\"outputs\":[\"dec_gl\",\"lorenz_curve\"],\"scenarios\":[{\"base\":\"4d1a1c09-8f0e-5c7e-9a43-6f1fbbd4a3a1\",\"label\":\"Current law\",\"system\":{}},{\"base\":\"4d1a1c09-8f0e-5c7e-9a43-6f1fbbd4a3a1\",\"label\":\"My reform\",\"system\":{\"it\":\"0b6d4b3e-1f3a-5d8e-b6a7-2a8c6a3f9e10\"}}],\"settings\":{\"RunSettings\":\"9f3e2c1d-7a6b-5c4d-8e2f-1a0b9c8d7e6f\"},\"versions\":{\"code\":\"ScottishTaxBenefitModel 0.12.3\",\"data\":\"frs-2019-2022\"}}",
+      "id": "1efb1671-058e-5e1b-bfc8-27504f94e740"
+    },
+    {
+      "note": "cumulative comparison of three scenarios",
+      "kind": "run",
+      "content": {
+        "model": "scotben",
+        "edition": "simple-2026a",
+        "versions": {
+          "code": "ScottishTaxBenefitModel 0.12.3",
+          "data": "frs-2019-2022"
+        },
+        "scenarios": [
+          {
+            "label": "1979",
+            "base": "11111111-1111-5111-8111-111111111111",
+            "system": {}
+          },
+          {
+            "label": "1979 plus tax changes",
+            "base": "11111111-1111-5111-8111-111111111111",
+            "system": {
+              "it": "22222222-2222-5222-8222-222222222222"
+            }
+          },
+          {
+            "label": "1989",
+            "base": "33333333-3333-5333-8333-333333333333",
+            "system": {}
+          }
+        ],
+        "settings": {},
+        "compare": "previous",
+        "outputs": [
+          "dec_gl",
+          "deciles"
+        ]
+      },
+      "canonical": "{\"compare\":\"previous\",\"edition\":\"simple-2026a\",\"model\":\"scotben\",\"outputs\":[\"dec_gl\",\"deciles\"],\"scenarios\":[{\"base\":\"11111111-1111-5111-8111-111111111111\",\"label\":\"1979\",\"system\":{}},{\"base\":\"11111111-1111-5111-8111-111111111111\",\"label\":\"1979 plus tax changes\",\"system\":{\"it\":\"22222222-2222-5222-8222-222222222222\"}},{\"base\":\"33333333-3333-5333-8333-333333333333\",\"label\":\"1989\",\"system\":{}}],\"settings\":{},\"versions\":{\"code\":\"ScottishTaxBenefitModel 0.12.3\",\"data\":\"frs-2019-2022\"}}",
+      "id": "76d2087f-b45e-590e-b5ca-f982e2fe41d6"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "run.json",
+  "title": "Run",
+  "description": "One run. Its id is derived from its resolved content (docs/conventions.md), so posting the same request against the same model versions returns the same run.",
+  "type": "object",
+  "required": ["id", "model", "edition", "status", "request", "versions", "created"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "model": { "type": "string" },
+    "edition": { "type": "string" },
+    "status": { "enum": ["pending", "running", "succeeded", "failed", "cancelled"] },
+    "request": { "$ref": "run-request.json", "description": "The request with every name resolved to a set id and every default filled in." },
+    "versions": { "type": "object", "required": ["code"], "properties": { "code": { "type": "string" }, "data": { "type": "string" } }, "additionalProperties": { "type": "string" } },
+    "created": { "type": "string", "format": "date-time" },
+    "started": { "type": ["string", "null"], "format": "date-time" },
+    "finished": { "type": ["string", "null"], "format": "date-time" },
+    "error": { "type": ["string", "null"], "description": "Short and safe to show. Never a stack trace." },
+    "progress": { "$ref": "#/$defs/progress" },
+    "queue_position": { "type": ["integer", "null"], "minimum": 0 }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "progress": {
+      "type": "object",
+      "description": "Capability progress.",
+      "properties": {
+        "phase": { "type": "string", "examples": ["running households"] },
+        "fraction_done": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "threads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["thread"],
+            "properties": {
+              "thread": { "type": "integer", "minimum": 1 },
+              "phase": { "type": "string" },
+              "done": { "type": "integer", "minimum": 0 },
+              "todo": { "type": "integer", "minimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dated.json",
+  "title": "Dates",
+  "description": "Optional dates attached to a subsystem, a parameter set or an edition. Any number, each with a kind.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["kind", "date"],
+    "properties": {
+      "kind": { "type": "string", "description": "Suggested: announced, enacted, in_force, abolished, valid_from, valid_to. Others allowed.", "examples": ["in_force"] },
+      "date": { "type": "string", "format": "date" },
+      "note": { "type": "string" }
+    },
+    "additionalProperties": false
+  }
+}

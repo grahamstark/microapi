@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "text.json",
+  "title": "Text",
+  "description": "Display texts for a model, edition, subsystem, group, parameter or output. All optional: a client falls back on the key, made readable (uc_taper -> 'Uc taper').",
+  "type": "object",
+  "properties": {
+    "label": { "$ref": "#/$defs/localised", "description": "Short label for a form field or menu entry." },
+    "short": { "$ref": "#/$defs/localised", "description": "Very short form, e.g. for a table heading ('journalese' in older formats)." },
+    "description": { "$ref": "#/$defs/localised", "description": "A sentence or two." },
+    "help": { "$ref": "#/$defs/localised", "description": "Longer help, as CommonMark Markdown. Clients must render it with raw HTML disabled, or sanitise the result." }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "localised": {
+      "description": "Either a plain string, or a map from language tag (BCP 47, e.g. en, gd, cy) to string.",
+      "oneOf": [
+        { "type": "string" },
+        { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" }, "propertyNames": { "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$" } }
+      ]
+    }
+  }
+}

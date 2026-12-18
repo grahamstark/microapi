@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "edition.json",
+  "title": "Edition",
+  "description": "A packaging of a model: which subsystems it uses, which outputs it can produce, and what this server offers for it.",
+  "type": "object",
+  "required": ["model", "edition", "spec_version", "versions", "subsystems", "scenarios"],
+  "properties": {
+    "model": { "type": "string" },
+    "edition": { "type": "string" },
+    "text": { "$ref": "text.json" },
+    "dates": { "$ref": "dated.json" },
+    "spec_version": { "type": "string", "description": "The microapi spec version this server implements.", "examples": ["0.1.0"] },
+    "versions": {
+      "type": "object",
+      "description": "What a run would use now. Every run records the versions it actually used.",
+      "required": ["code"],
+      "properties": {
+        "code": { "type": "string", "examples": ["ScottishTaxBenefitModel 0.12.3"] },
+        "data": { "type": "string", "examples": ["frs-2019-2022"] }
+      },
+      "additionalProperties": { "type": "string" }
+    },
+    "subsystems": {
+      "type": "array",
+      "description": "The top of the subsystem tree.",
+      "items": { "$ref": "subsystem-node.json#/$defs/summary" }
+    },
+    "scenarios": {
+      "type": "object",
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "integer", "minimum": 1 },
+        "max": { "type": "integer", "minimum": 1 },
+        "base_required": { "type": "boolean", "description": "Whether each scenario must name a base set." }
+      },
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "type": "array", "uniqueItems": true,
+      "description": "Optional features this server offers for this edition. Known values: progress, cancel, bundle, changes, named_sets.",
+      "items": { "type": "string" }
+    }
+  },
+  "patternProperties": { "^x-": {} },
+  "additionalProperties": false
+}

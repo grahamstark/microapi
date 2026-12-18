@@ -1,0 +1,8 @@
+extends:
+  - recommended
+rules:
+  # Fires on `required` inside if/then branches, where the properties are defined on the
+  # enclosing schema. JSON Schema allows that, and the schemas rely on it.
+  no-required-schema-properties-undefined: off
+  # The only server listed is a local placeholder.
+  no-server-example.com: off

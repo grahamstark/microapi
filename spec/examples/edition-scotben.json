@@ -1,0 +1,16 @@
+{
+  "model": "scotben",
+  "edition": "simple-2026a",
+  "text": { "label": "ScotBen: basic reforms, 2026-27", "description": "A simple set of Scottish tax and benefit reforms." },
+  "spec_version": "0.1.0",
+  "versions": { "code": "ScottishTaxBenefitModel 0.12.3", "data": "frs-2019-2022" },
+  "subsystems": [
+    { "subsystem": "SimpleParams", "role": "system", "origin": "curated", "text": { "label": "Basic set of ScotBen parameters" }, "has_children": false },
+    { "subsystem": "it", "role": "system", "text": { "label": "Income Tax" }, "has_children": false },
+    { "subsystem": "ni", "role": "system", "text": { "label": "National Insurance" }, "has_children": false },
+    { "subsystem": "lmt", "role": "system", "text": { "label": "Legacy means-tested benefits" }, "has_children": true },
+    { "subsystem": "RunSettings", "role": "settings", "text": { "label": "Run settings" }, "has_children": false }
+  ],
+  "scenarios": { "min": 1, "max": 6, "base_required": true },
+  "capabilities": ["progress", "cancel", "bundle", "changes", "named_sets"]
+}

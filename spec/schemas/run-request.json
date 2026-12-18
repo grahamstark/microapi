@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "run-request.json",
+  "title": "RunRequest",
+  "type": "object",
+  "required": ["scenarios"],
+  "properties": {
+    "scenarios": {
+      "type": "array", "minItems": 1,
+      "items": { "$ref": "#/$defs/scenario" }
+    },
+    "settings": {
+      "type": "object",
+      "description": "settings-role subsystem path -> set id or name. Subsystems left out use the server's default settings, if it has them.",
+      "additionalProperties": { "type": "string" }
+    },
+    "compare": {
+      "description": "Which scenarios are compared. first: each with the first (default). previous: each with the one before (a cumulative decomposition). Or explicit pairs [from, to] of scenario indexes, counting from 0. Ignored for a single scenario.",
+      "default": "first",
+      "oneOf": [
+        { "enum": ["first", "previous"] },
+        { "type": "array", "minItems": 1, "items": { "type": "array", "prefixItems": [ { "type": "integer", "minimum": 0 }, { "type": "integer", "minimum": 0 } ], "minItems": 2, "maxItems": 2 } }
+      ]
+    },
+    "outputs": {
+      "type": "array", "items": { "type": "string" }, "uniqueItems": true,
+      "description": "Output items wanted. Left out: everything the run can produce."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "scenario": {
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "description": "Shown in outputs. Part of the run's content id." },
+        "base": { "type": "string", "description": "Id or name of a complete base set for the whole system. Optional where the edition doesn't need one." },
+        "system": {
+          "type": "object",
+          "description": "system-role subsystem path -> set id or name. Each replaces the matching part of the base. Overlapping paths are refused (422).",
+          "additionalProperties": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

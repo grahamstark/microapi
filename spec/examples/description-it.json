@@ -1,0 +1,68 @@
+{
+  "subsystem": "it",
+  "role": "system",
+  "text": {
+    "label": "Income Tax",
+    "help": "Scottish rates and bands apply to **non-savings, non-dividend** income only. See the [factsheet](https://www.gov.scot/publications/scottish-income-tax-2026-27-factsheet/)."
+  },
+  "dates": [ { "kind": "in_force", "date": "2026-04-06" } ],
+  "enums": {
+    "Incomes": {
+      "values": [
+        { "value": "wages", "text": { "label": "Wages" } },
+        { "value": "self_employment_income", "text": { "label": "Self-employment income" } },
+        { "value": "private_pensions", "text": { "label": "Private pensions" } },
+        { "value": "basic_income", "text": { "label": "Basic income" } }
+      ]
+    }
+  },
+  "items": [
+    { "kind": "parameter", "key": "abolished", "type": "boolean",
+      "text": { "label": "Abolish income tax" }, "default": false },
+    { "kind": "group", "group": "non_savings",
+      "text": { "label": "Rates and bands on earnings and other non-savings income" },
+      "items": [
+        { "kind": "parameter", "key": "non_savings_rates", "type": "array", "of": "number",
+          "length": { "min": 1, "max": 10 },
+          "text": { "label": "Rates" },
+          "edit": { "min": 0, "max": 100, "unit": "%", "precision": 2 },
+          "default": [19.0, 20.0, 21.0, 42.0, 45.0, 48.0] },
+        { "kind": "parameter", "key": "non_savings_thresholds", "type": "array", "of": "number",
+          "text": { "label": "Thresholds", "description": "Taxable income above the personal allowance at which each rate after the first starts." },
+          "edit": { "min": 0, "unit": "£", "period": "year", "precision": 0 },
+          "default": [3967.0, 16956.0, 31092.0, 62430.0, 125140.0] },
+        { "kind": "parameter", "key": "non_savings_basic_rate", "type": "integer",
+          "text": { "label": "Basic rate band", "description": "Rates above this band count as higher rates." },
+          "edit": { "min": 1, "display": "readonly" }, "default": 2 }
+      ],
+      "rules": [
+        { "kind": "length", "keys": ["non_savings_thresholds", "non_savings_rates"], "relation": "one_fewer",
+          "message": "There must be one fewer threshold than rates." },
+        { "kind": "increasing", "keys": ["non_savings_thresholds"] }
+      ] },
+    { "kind": "group", "group": "allowances",
+      "text": { "label": "Allowances" },
+      "items": [
+        { "kind": "parameter", "key": "personal_allowance", "type": "number",
+          "text": { "label": "Personal allowance" },
+          "edit": { "min": 0, "unit": "£", "period": "year", "precision": 0, "change": ["value", "level", "percent"] },
+          "default": 12570.0 },
+        { "kind": "parameter", "key": "personal_allowance_income_limit", "type": "number",
+          "text": { "label": "Income above which the allowance is withdrawn" },
+          "edit": { "min": 0, "unit": "£", "period": "year", "precision": 0 },
+          "default": 100000.0 },
+        { "kind": "parameter", "key": "personal_allowance_withdrawal_rate", "type": "number",
+          "text": { "label": "Withdrawal rate" },
+          "edit": { "min": 0, "max": 100, "unit": "%", "precision": 1 },
+          "default": 50.0 }
+      ] },
+    { "kind": "parameter", "key": "non_savings_income", "type": "set", "enum": "Incomes",
+      "text": { "label": "Incomes taxed as non-savings income" },
+      "default": ["wages", "self_employment_income", "private_pensions"] }
+  ],
+  "rules": [
+    { "kind": "enabled_when", "when": "abolished", "value": false,
+      "keys": ["non_savings_rates", "non_savings_thresholds", "personal_allowance"] }
+  ],
+  "x-julia-type": "ScottishTaxBenefitModel.STBParameters.IncomeTaxSys"
+}

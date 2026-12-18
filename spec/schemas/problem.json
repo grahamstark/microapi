@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "problem.json",
+  "title": "Problem",
+  "description": "An error, as RFC 9457 problem details. Served as application/problem+json with the matching HTTP status.",
+  "type": "object",
+  "required": ["type", "title", "status"],
+  "properties": {
+    "type": { "type": "string", "format": "uri-reference", "description": "Identifies the kind of problem, e.g. https://microapi.org/errors/validation (placeholder)." },
+    "title": { "type": "string", "description": "Short, human-readable summary of the kind of problem." },
+    "status": { "type": "integer", "minimum": 400, "maximum": 599 },
+    "detail": { "type": "string", "description": "Explanation of this occurrence. Safe to show to users: never a stack trace." },
+    "instance": { "type": "string", "format": "uri-reference" },
+    "errors": {
+      "type": "array",
+      "description": "For validation failures (422): every problem found, not just the first.",
+      "items": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "key": { "type": "string", "description": "Dotted path of the offending field within the submitted values, e.g. non_savings_rates or family.amount. Absent for problems with the whole set." },
+          "index": { "type": "integer", "description": "For array or table fields: the element at fault, counting from 0." },
+          "rule": { "type": "string", "description": "The rule kind that failed, if it was a cross-field rule, e.g. increasing." },
+          "message": { "type": "string" }
+        }
+      }
+    }
+  }
+}

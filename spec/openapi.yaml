@@ -1,0 +1,80 @@
+openapi: 3.1.0
+info:
+  title: microapi
+  version: 0.1.0
+  summary: A language-neutral API for running microsimulation and other economic models.
+  description: |
+    **Draft.** Version 0.x: anything may change until a second engine implements it.
+
+    A server hosts one or more **models**, each in one or more **editions**. An edition has a
+    tree of **subsystems** (pages of parameters), each with a **description** (labels, help,
+    types, limits, rules) kept apart from its **values**. Clients store complete
+    **parameter sets**, submit **runs** of one or more scenarios, follow their progress, and
+    fetch **outputs** from a self-describing catalogue.
+
+    Concepts and conventions (ids, errors, periods, Markdown) are in the `docs/` folder of the
+    spec repository. Schemas are JSON Schema 2020-12 in `spec/schemas/`.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:8080
+    description: A local server
+security:
+  - {}
+  - apiKey: []
+tags:
+  - name: Models
+    description: Models, editions, versions and capabilities.
+  - name: Subsystems
+    description: The subsystem tree, descriptions, named and stored parameter sets.
+  - name: Outputs
+    description: The output catalogue.
+  - name: Runs
+    description: Submitting runs, following them, and fetching their outputs.
+
+paths:
+  /models:
+    $ref: "paths/models.yaml#/models"
+  /models/{model}:
+    $ref: "paths/models.yaml#/model"
+  /models/{model}/editions/{edition}:
+    $ref: "paths/models.yaml#/edition"
+
+  /models/{model}/editions/{edition}/subsystems:
+    $ref: "paths/subsystems.yaml#/tree"
+  /models/{model}/editions/{edition}/subsystems/{path}:
+    $ref: "paths/subsystems.yaml#/node"
+  /models/{model}/editions/{edition}/subsystems/{path}/description:
+    $ref: "paths/subsystems.yaml#/description"
+  /models/{model}/editions/{edition}/subsystems/{path}/sets:
+    $ref: "paths/subsystems.yaml#/sets"
+  /models/{model}/editions/{edition}/subsystems/{path}/sets/{set}:
+    $ref: "paths/subsystems.yaml#/set"
+  /models/{model}/editions/{edition}/subsystems/{path}/sets/{set}/changes:
+    $ref: "paths/subsystems.yaml#/changes"
+  /models/{model}/editions/{edition}/subsystems/{path}/validate:
+    $ref: "paths/subsystems.yaml#/validate"
+
+  /models/{model}/editions/{edition}/outputs:
+    $ref: "paths/outputs.yaml#/catalogue"
+
+  /models/{model}/editions/{edition}/runs:
+    $ref: "paths/runs.yaml#/runs"
+  /models/{model}/editions/{edition}/runs/{run}:
+    $ref: "paths/runs.yaml#/run"
+  /models/{model}/editions/{edition}/runs/{run}/cancel:
+    $ref: "paths/runs.yaml#/cancel"
+  /models/{model}/editions/{edition}/runs/{run}/outputs:
+    $ref: "paths/runs.yaml#/outputs"
+  /models/{model}/editions/{edition}/runs/{run}/outputs/{item}:
+    $ref: "paths/runs.yaml#/output"
+  /models/{model}/editions/{edition}/runs/{run}/bundle.zip:
+    $ref: "paths/runs.yaml#/bundle"
+
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      description: Optional. Servers may require a key, mainly to apply limits per key.

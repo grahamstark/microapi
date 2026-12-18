@@ -1,0 +1,30 @@
+{
+  "id": "6f1c2d3e-4b5a-5978-8a6b-7c8d9e0f1a2b",
+  "model": "scotben",
+  "edition": "simple-2026a",
+  "status": "running",
+  "request": {
+    "scenarios": [
+      { "label": "Current law", "base": "4d1a1c09-8f0e-5c7e-9a43-6f1fbbd4a3a1", "system": {} },
+      { "label": "Top rate up to 50%", "base": "4d1a1c09-8f0e-5c7e-9a43-6f1fbbd4a3a1",
+        "system": { "it": "b0a8c4f2-3c1e-5b6d-9e7f-1a2b3c4d5e6f" } }
+    ],
+    "settings": { "RunSettings": "9f3e2c1d-7a6b-5c4d-8e2f-1a0b9c8d7e6f" },
+    "compare": "first",
+    "outputs": ["costs_table", "dec_gl", "deciles", "deciles_thumb"]
+  },
+  "versions": { "code": "ScottishTaxBenefitModel 0.12.3", "data": "frs-2019-2022" },
+  "created": "2026-12-18T10:15:02Z",
+  "started": "2026-12-18T10:15:04Z",
+  "finished": null,
+  "error": null,
+  "progress": {
+    "phase": "running households",
+    "fraction_done": 0.42,
+    "threads": [
+      { "thread": 1, "phase": "running households", "done": 2100, "todo": 5000 },
+      { "thread": 2, "phase": "running households", "done": 2050, "todo": 5000 }
+    ]
+  },
+  "queue_position": null
+}
